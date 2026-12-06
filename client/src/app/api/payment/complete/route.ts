@@ -94,8 +94,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       ok: true,
       alreadyProcessed: result.alreadyProcessed,
-      emailSent: result.emailSent,
-      emailError: result.emailError,
       order: toDeliveryPayload(result.order),
     });
   } catch (err) {

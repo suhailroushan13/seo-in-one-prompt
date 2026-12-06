@@ -56,7 +56,7 @@ const SECTIONS = [
     title: "Delivery",
     paragraphs: [
       `Payment is ${formatPrice()}, once, through a hosted checkout. Card details never reach our servers.`,
-      "As soon as the payment is confirmed, the prompt appears on the receipt page and an email goes out with a PDF and a Markdown copy attached. The receipt page also gives you a permanent delivery link — bookmark it, and you can re-download or trigger a resend at any time.",
+      "As soon as the payment is confirmed, the prompt appears on the receipt page, ready to copy or download as PDF, Markdown or plain text. The receipt page also gives you a permanent delivery link — save it, and you can reopen and re-download your prompt at any time. We don't send the prompt by email.",
       "Confirmation is driven by a signed webhook from the payment provider, so delivery still happens if you close the tab before the redirect completes.",
     ],
   },

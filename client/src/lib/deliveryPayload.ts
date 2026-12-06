@@ -12,6 +12,5 @@ export interface DeliveryPayload {
   amount: number | null;
   currency: string;
   paidAt: string | null;
-  emailSent: boolean;
   filenames: { pdf: string; md: string; txt: string };
 }

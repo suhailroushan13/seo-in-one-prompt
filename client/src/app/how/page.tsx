@@ -85,7 +85,7 @@ const STEPS = [
   {
     Icon: ClipboardCheck,
     title: "Collect your prompt",
-    body: "It appears on the receipt page immediately and arrives by email as a PDF and a Markdown file. The delivery link stays live so you can re-download it later.",
+    body: "It appears on the receipt page immediately, with PDF, Markdown and plain-text downloads. The delivery link stays live so you can re-download it later.",
   },
   {
     Icon: Cpu,

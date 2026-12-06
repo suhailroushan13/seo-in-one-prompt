@@ -77,8 +77,8 @@ export default async function CheckoutPage({
           Unlock your full prompt
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-pretty text-muted-foreground">
-          One payment. Your prompt arrives on screen, by email, and on a permanent link
-          you can reopen any time.
+          One payment. Your prompt appears on screen the moment you pay, with a permanent link
+          you can reopen and download from any time.
         </p>
       </header>
 

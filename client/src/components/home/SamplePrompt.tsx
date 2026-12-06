@@ -34,7 +34,7 @@ const FACTS = [
   "Ten numbered sections, in the order an engineer would build them",
   "Plain structured text — works in Cursor, Claude Code, ChatGPT or Copilot",
   "Free preview of the first sections; the rest unlocks at checkout",
-  "Shown on screen after checkout and emailed as PDF and Markdown",
+  "Shown on screen after checkout, with PDF and Markdown downloads",
 ];
 
 export function SamplePrompt() {

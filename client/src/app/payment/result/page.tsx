@@ -33,7 +33,6 @@ function PaymentResult() {
   const [phase, setPhase] = useState<Phase>("working");
   const [order, setOrder] = useState<DeliveryPayload | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [emailSent, setEmailSent] = useState<boolean | null>(null);
   const started = useRef(false);
 
   const finish = useCallback((payload: DeliveryPayload) => {
@@ -78,12 +77,6 @@ function PaymentResult() {
       if (cancelled) return;
 
       if (data?.ok && data.order) {
-        setEmailSent(Boolean(data.emailSent));
-        if (data.emailError) {
-          setMessage(
-            "Payment confirmed, but the delivery email failed to send. Your prompt is below — use Resend or download it now."
-          );
-        }
         finish(data.order as DeliveryPayload);
         return;
       }
@@ -222,7 +215,7 @@ function PaymentResult() {
         tone="neutral"
         icon={<Loader2 {...ICON} className="size-4 animate-spin" />}
         title="Payment is still processing"
-        body="Your bank has not confirmed the charge yet. As soon as it does we email your prompt — you can safely close this tab."
+        body="Your bank has not confirmed the charge yet. As soon as it does, your prompt will be ready on this page — reopen this tab in a minute."
       >
         {order && (
           <p className="mt-6 inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs text-muted-foreground">
@@ -261,9 +254,7 @@ function PaymentResult() {
         <div className="mt-6 max-w-2xl">
           <h1 className="display text-4xl sm:text-5xl">Your prompt is ready.</h1>
           <p className="lede mt-4">
-            {emailSent === false
-              ? "Copy it below, or download a PDF or Markdown copy."
-              : `Copy it below — a copy is also on its way to ${order.email}.`}
+            Copy it below, or download it as a PDF, Markdown or plain-text file.
           </p>
           {message && (
             <p className="field-error mt-4" role="alert">

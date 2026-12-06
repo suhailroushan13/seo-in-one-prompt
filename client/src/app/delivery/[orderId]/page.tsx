@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Check, Clock } from "lucide-react";
 import { CopyButton } from "@/components/common/CopyButton";
 import { PromptViewer } from "@/components/common/PromptViewer";
-import { ResendButton } from "@/components/common/ResendButton";
 import { Separator } from "@/components/ui/separator";
 import { findOrderById, toDeliveryPayload } from "@/lib/orders";
 
@@ -95,11 +94,10 @@ export default async function DeliveryPage({
               )}
             </p>
           </div>
-          <ResendButton orderId={order.orderId} email={order.email} />
         </div>
 
         <dl
-          className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 animate-fade-up"
+          className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 animate-fade-up"
           style={{ animationDelay: "80ms" }}
         >
           <div className="bg-card px-4 py-3.5 sm:px-5">
@@ -119,12 +117,6 @@ export default async function DeliveryPage({
             <dt className="eyebrow">Paid</dt>
             <dd className="tabular mt-1.5 flex min-h-8 items-center text-sm">
               {paidAt ?? "Confirmed"}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3.5 sm:px-5">
-            <dt className="eyebrow">Delivered to</dt>
-            <dd className="mt-1.5 flex min-h-8 items-center truncate text-sm">
-              <span className="truncate">{order.email}</span>
             </dd>
           </div>
         </dl>

@@ -15,7 +15,7 @@ const STEPS = [
   {
     Icon: Unlock,
     title: `Unlock for ${formatPrice()}`,
-    body: "One secure, hosted payment. The full prompt appears on screen and lands in your inbox as a PDF and a Markdown file.",
+    body: "One secure, hosted payment. The full prompt appears on screen, ready to copy or download as a PDF or Markdown file.",
   },
 ];
 

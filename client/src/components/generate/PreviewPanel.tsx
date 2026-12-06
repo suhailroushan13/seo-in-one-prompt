@@ -397,7 +397,7 @@ function UnlockCard({
         Unlock full prompt — {formatPrice()}
       </Link>
       <p className="mt-2.5 text-xs text-muted-foreground">
-        One-time · delivered instantly + by email
+        One-time · instant download
       </p>
     </div>
   );
@@ -471,7 +471,7 @@ export function UnlockSummary({ data }: { data: AnalysisResponse }) {
 
       <div className="flex items-center gap-2 border-t border-border bg-surface-muted/60 px-5 py-3 text-xs text-muted-foreground">
         <ShieldCheck className="size-3.5 shrink-0" {...ICON} />
-        Hosted checkout · delivered by email
+        Hosted checkout · instant download
       </div>
     </div>
   );

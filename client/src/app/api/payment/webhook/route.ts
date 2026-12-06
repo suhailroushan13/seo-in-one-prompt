@@ -98,7 +98,6 @@ export async function POST(request: NextRequest) {
       });
       return NextResponse.json({
         ok: result.ok,
-        emailSent: result.emailSent,
         reason: result.reason,
       });
     }

@@ -20,12 +20,12 @@ export const FAQ_ITEMS = [
   {
     question: "What exactly do I receive?",
     answer:
-      "One complete SEO implementation prompt for your page, covering keyword strategy, metadata, structured data, content architecture, technical SEO, and Core Web Vitals targets. You can read the first sections free before paying; the full prompt arrives on screen straight after payment and by email as a PDF plus a Markdown file.",
+      "One complete SEO implementation prompt for your page, covering keyword strategy, metadata, structured data, content architecture, technical SEO, and Core Web Vitals targets. You can read the first sections free before paying; the full prompt appears on screen straight after payment, with PDF, Markdown and plain-text downloads.",
   },
   {
     question: "Do I need an account?",
     answer:
-      "No. There is no sign-up and no password. Your email is used to deliver the prompt and to look up your order if you need it resent.",
+      "No. There is no sign-up and no password. Your email is only used for your payment receipt and to look up your order.",
   },
   {
     question: "Which AI tools does the prompt work with?",
@@ -37,9 +37,9 @@ export const FAQ_ITEMS = [
     answer: `No. It is ${formatPrice()} once, per prompt. There is nothing recurring and nothing to cancel.`,
   },
   {
-    question: "The email never arrived. What now?",
+    question: "I closed the page. How do I get my prompt back?",
     answer:
-      "Check spam first. Your prompt also stays available on its delivery page — the link in your receipt — where you can re-download it or trigger a resend.",
+      "Your prompt stays available on its delivery link. Save the link shown after payment and you can reopen and re-download it any time.",
   },
   {
     question: "Can I use it for more than one page?",

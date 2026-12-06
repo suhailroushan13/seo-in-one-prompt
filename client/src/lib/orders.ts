@@ -3,7 +3,6 @@ import { connectDB } from "./db";
 import { Order, type IOrderDocument } from "@/models/Order";
 import { PaymentRecord } from "@/models/PaymentRecord";
 import { getAndDeletePendingPrompt } from "./pendingPromptStore";
-import { sendPromptEmail } from "./sendPromptEmail";
 import type { DeliveryPayload } from "./deliveryPayload";
 import { promptFilename } from "./delivery";
 
@@ -89,15 +88,14 @@ export interface CompletePaymentInput {
 export interface CompletePaymentResult {
   ok: boolean;
   order?: IOrderDocument;
-  emailSent: boolean;
-  emailError?: string;
   alreadyProcessed: boolean;
   reason?: string;
 }
 
 /**
- * Marks an order paid, writes the payment ledger entry, and emails the PDF.
- * Safe to call more than once for the same order: delivery happens once.
+ * Marks an order paid, and writes the payment ledger entry.
+ * Safe to call more than once for the same order. The buyer downloads the
+ * prompt from the delivery page; no email is sent.
  */
 export async function completePayment(
   input: CompletePaymentInput
@@ -130,17 +128,15 @@ export async function completePayment(
   if (!order) {
     return {
       ok: false,
-      emailSent: false,
       alreadyProcessed: false,
       reason: "order_not_found",
     };
   }
 
-  if (order.status === "paid" && order.emailSent) {
-    return { ok: true, order, emailSent: true, alreadyProcessed: true };
+  if (order.status === "paid") {
+    return { ok: true, order, alreadyProcessed: true };
   }
 
-  const wasPaid = order.status === "paid";
   order.status = "paid";
   order.paidAt = order.paidAt ?? new Date();
   if (input.paymentId?.trim()) order.paymentId = input.paymentId.trim();
@@ -152,7 +148,7 @@ export async function completePayment(
   await order.save();
 
   // Ledger entry — one row per payment, ignoring duplicate payment ids.
-  if (!wasPaid) {
+  {
     try {
       await PaymentRecord.create({
         name: order.name,
@@ -175,49 +171,7 @@ export async function completePayment(
     }
   }
 
-  const delivery = await deliverOrder(order);
-  return {
-    ok: true,
-    order,
-    emailSent: delivery.sent,
-    emailError: delivery.error,
-    alreadyProcessed: false,
-  };
-}
-
-/** Sends (or re-sends) the delivery email for a paid order. */
-export async function deliverOrder(
-  order: IOrderDocument,
-  { force = false }: { force?: boolean } = {}
-): Promise<{ sent: boolean; error?: string }> {
-  if (order.status !== "paid") {
-    return { sent: false, error: "order_not_paid" };
-  }
-  if (order.emailSent && !force) {
-    return { sent: true };
-  }
-
-  try {
-    await sendPromptEmail({
-      to: order.email,
-      prompt: order.prompt,
-      name: order.name,
-      brandName: order.brandName,
-      orderId: order.orderId,
-    });
-    order.emailSent = true;
-    order.emailSentAt = new Date();
-    order.emailError = undefined;
-    await order.save();
-    return { sent: true };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Send failed";
-    order.emailSent = false;
-    order.emailError = message;
-    await order.save();
-    console.error("[orders] Delivery email failed:", message);
-    return { sent: false, error: message };
-  }
+  return { ok: true, order, alreadyProcessed: false };
 }
 
 export async function markOrderFailed(
@@ -243,7 +197,6 @@ export function toDeliveryPayload(order: IOrderDocument): DeliveryPayload {
     amount: order.amount ?? null,
     currency: order.currency,
     paidAt: order.paidAt ? order.paidAt.toISOString() : null,
-    emailSent: order.emailSent,
     filenames: {
       pdf: promptFilename(order.brandName, "pdf"),
       md: promptFilename(order.brandName, "md"),

@@ -7,7 +7,7 @@ import { loadUserFromStorage, saveLastOrder, saveUserToStorage } from "@/lib/for
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const STEPS = ["Details", "Payment", "Delivered by email"] as const;
+const STEPS = ["Details", "Payment", "Download"] as const;
 
 interface CheckoutFormProps {
   draftId: string;
@@ -167,7 +167,7 @@ export function CheckoutForm({ draftId, url, brandName }: CheckoutFormProps) {
             </p>
           ) : null}
           <p id="checkout-email-hint" className={emailError ? "sr-only" : "field-hint"}>
-            We&rsquo;ll send your prompt here.
+            For your payment receipt.
           </p>
         </div>
       </div>

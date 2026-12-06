@@ -37,7 +37,7 @@ export function FinalCta() {
             </div>
 
             <p className="tabular mt-6 font-mono text-xs text-primary-foreground/50">
-              Free preview · {formatPrice()} one-time · delivered by email
+              Free preview · {formatPrice()} one-time · instant download
             </p>
           </div>
         </div>
