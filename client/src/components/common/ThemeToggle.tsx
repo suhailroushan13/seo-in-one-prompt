@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RadioGroup } from "@base-ui/react/radio-group";
+import { Radio } from "@base-ui/react/radio";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
 
@@ -10,6 +13,8 @@ const OPTIONS: Array<{ value: Theme; label: string; Icon: typeof Sun }> = [
   { value: "dark", label: "Dark", Icon: Moon },
   { value: "system", label: "System", Icon: Monitor },
 ];
+
+const THEME_EVENT = "themetoggle:change";
 
 function apply(theme: Theme) {
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -30,6 +35,16 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     apply(initial);
   }, []);
 
+  // Keep every toggle on the page (navbar, mobile menu, footer) in sync.
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const next = (event as CustomEvent<Theme>).detail;
+      if (next) setTheme(next);
+    };
+    window.addEventListener(THEME_EVENT, onSync);
+    return () => window.removeEventListener(THEME_EVENT, onSync);
+  }, []);
+
   useEffect(() => {
     if (!mounted || theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -43,35 +58,31 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     if (next === "system") localStorage.removeItem("theme");
     else localStorage.setItem("theme", next);
     apply(next);
+    window.dispatchEvent(new CustomEvent<Theme>(THEME_EVENT, { detail: next }));
   };
 
   return (
-    <div
-      role="radiogroup"
+    <RadioGroup<Theme>
       aria-label="Colour theme"
-      className={`inline-flex items-center gap-0.5 rounded-full border border-border bg-surface-muted p-0.5 ${className}`}
+      value={theme}
+      onValueChange={(value) => select(value)}
+      data-mounted={mounted ? "true" : "false"}
+      className={cn(
+        "group/theme inline-flex h-8 items-center gap-px rounded-full border border-border bg-surface-muted p-0.5",
+        className
+      )}
     >
-      {OPTIONS.map(({ value, label, Icon }) => {
-        const active = mounted && theme === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={`${label} theme`}
-            title={`${label} theme`}
-            onClick={() => select(value)}
-            className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-              active
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden />
-          </button>
-        );
-      })}
-    </div>
+      {OPTIONS.map(({ value, label, Icon }) => (
+        <Radio.Root
+          key={value}
+          value={value}
+          aria-label={`${label} theme`}
+          title={`${label} theme`}
+          className="flex size-6.5 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,box-shadow] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-[mounted=true]/theme:data-checked:bg-background group-data-[mounted=true]/theme:data-checked:text-foreground group-data-[mounted=true]/theme:data-checked:shadow-[var(--shadow-soft)] group-data-[mounted=true]/theme:data-checked:ring-1 group-data-[mounted=true]/theme:data-checked:ring-border"
+        >
+          <Icon className="size-3.5" strokeWidth={1.75} aria-hidden />
+        </Radio.Root>
+      ))}
+    </RadioGroup>
   );
 }

@@ -9,10 +9,8 @@ const ROUTES: Array<{
   { path: "", priority: 1, changeFrequency: "weekly" },
   { path: "/generate", priority: 0.9, changeFrequency: "weekly" },
   { path: "/how", priority: 0.8, changeFrequency: "monthly" },
-  { path: "/examples", priority: 0.8, changeFrequency: "monthly" },
   { path: "/pricing", priority: 0.8, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/help", priority: 0.7, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -2,55 +2,44 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/how", label: "How it works" },
-  { href: "/examples", label: "Examples" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/docs", label: "Docs" },
-  { href: "/help", label: "Help" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
   const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="shell flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl supports-backdrop-filter:bg-background/70">
+      <div className="shell flex h-14 items-center justify-between gap-4">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={cn(
+                "rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
                 isActive(link.href)
-                  ? "bg-surface-muted text-foreground"
-                  : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-              }`}
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
               {link.label}
             </Link>
@@ -58,49 +47,79 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden sm:inline-flex" />
-          <Link href="/generate" className="btn btn-brand hidden sm:inline-flex">
-            Start now
-          </Link>
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="btn btn-ghost h-11 w-11 px-0 md:hidden"
+          <ThemeToggle className="hidden md:inline-flex" />
+          <Link
+            href="/generate"
+            className="btn btn-solid hidden min-h-8 px-3 text-[13px] sm:inline-flex"
           >
-            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-          </button>
+            Get your prompt
+          </Link>
+
+          <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger
+              aria-label="Open menu"
+              className="btn btn-ghost -mr-2 size-11 px-0 md:hidden"
+            >
+              <Menu className="size-5" strokeWidth={1.75} aria-hidden />
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Backdrop className="fixed inset-0 z-50 bg-background/60 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 md:hidden" />
+              <Dialog.Popup className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background shadow-[var(--shadow-float)] transition-[opacity,transform] duration-200 ease-out outline-none data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0 md:hidden">
+                <Dialog.Title className="sr-only">Menu</Dialog.Title>
+                <div className="shell flex h-14 items-center justify-between gap-4">
+                  <Logo />
+                  <Dialog.Close
+                    aria-label="Close menu"
+                    className="btn btn-ghost -mr-2 size-11 px-0"
+                  >
+                    <X className="size-5" strokeWidth={1.75} aria-hidden />
+                  </Dialog.Close>
+                </div>
+
+                <nav aria-label="Mobile" className="shell pb-6">
+                  <ul className="border-t border-border">
+                    {NAV_LINKS.map((link) => (
+                      <li key={link.href} className="border-b border-border">
+                        <Link
+                          href={link.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={isActive(link.href) ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-12 items-center justify-between text-[15px] font-medium transition-colors",
+                            isActive(link.href)
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {link.label}
+                          <ArrowRight
+                            className="size-4 text-muted-foreground"
+                            strokeWidth={1.75}
+                            aria-hidden
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-5 flex items-center justify-between gap-3">
+                    <span className="eyebrow">Theme</span>
+                    <ThemeToggle />
+                  </div>
+
+                  <Link
+                    href="/generate"
+                    onClick={() => setOpen(false)}
+                    className="btn btn-solid btn-lg mt-5 w-full"
+                  >
+                    Get your prompt
+                  </Link>
+                </nav>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       </div>
-
-      {open && (
-        <div id="mobile-nav" className="border-t border-border bg-background md:hidden">
-          <nav aria-label="Mobile" className="shell flex flex-col gap-1 py-4">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={isActive(link.href) ? "page" : undefined}
-                className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "bg-surface-muted text-foreground"
-                    : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <ThemeToggle />
-              <Link href="/generate" className="btn btn-brand flex-1">
-                Start now
-              </Link>
-            </div>
-          </nav>
-        </div>
-      )}
     </header>
   );
 }

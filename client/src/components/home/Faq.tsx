@@ -1,11 +1,26 @@
-import { ChevronDown } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { formatPrice } from "@/lib/product";
 
 export const FAQ_ITEMS = [
   {
+    question: "What do I need to give you?",
+    answer:
+      "Just the URL of the page you want to rank. We fetch the page, detect your tech stack, and use AI with web search to infer your keywords, audience and competitors. If anything looks off, an optional Refine step lets you edit every detail before you pay.",
+  },
+  {
+    question: "What do you read from my site?",
+    answer:
+      "Only what is publicly available: the page you submit and public search results about your market. We don't log in anywhere, don't need access to your code or analytics, and never change anything on your site.",
+  },
+  {
     question: "What exactly do I receive?",
     answer:
-      "One complete SEO implementation prompt covering keyword strategy, metadata, structured data, content architecture, technical SEO, and Core Web Vitals targets. It arrives on screen straight after payment and by email as a PDF plus a Markdown file.",
+      "One complete SEO implementation prompt for your page, covering keyword strategy, metadata, structured data, content architecture, technical SEO, and Core Web Vitals targets. You can read the first sections free before paying; the full prompt arrives on screen straight after payment and by email as a PDF plus a Markdown file.",
   },
   {
     question: "Do I need an account?",
@@ -29,37 +44,41 @@ export const FAQ_ITEMS = [
   {
     question: "Can I use it for more than one page?",
     answer:
-      "The prompt is tailored to the page you described, and it works best that way. For a second page type, generate a second prompt so the keyword mapping stays clean.",
+      "The prompt is tailored to the URL you analyzed, and it works best that way. For a second page type, analyze that URL and unlock a second prompt so the keyword mapping stays clean.",
   },
 ] as const;
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-border py-20 sm:py-24">
-      <div className="shell">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="pill">FAQ</span>
-          <h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Questions, answered
-          </h2>
+    <section id="faq" className="section scroll-mt-20 border-t border-border first:border-t-0">
+      <div className="shell grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+        <div>
+          <p className="eyebrow">FAQ</p>
+          <h2 className="heading mt-4">Questions, answered.</h2>
+          <p className="lede mt-4">
+            Anything else?{" "}
+            <a
+              href="mailto:support@seopromptai.com"
+              className="text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
+            >
+              Email support
+            </a>
+            .
+          </p>
         </div>
 
-        <div className="mx-auto mt-12 max-w-3xl divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <Accordion className="border-y border-border">
           {FAQ_ITEMS.map((item) => (
-            <details key={item.question} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium transition-colors hover:bg-surface-muted">
+            <AccordionItem key={item.question} value={item.question}>
+              <AccordionTrigger className="items-center gap-4 rounded-none py-5 text-[15px] font-medium tracking-[-0.01em] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring/40">
                 {item.question}
-                <ChevronDown
-                  aria-hidden
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
-                {item.answer}
-              </p>
-            </details>
+              </AccordionTrigger>
+              <AccordionContent className="max-w-prose pb-6 text-sm leading-relaxed text-muted-foreground">
+                <p>{item.answer}</p>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       </div>
     </section>
   );

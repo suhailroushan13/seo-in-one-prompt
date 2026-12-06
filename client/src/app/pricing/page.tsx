@@ -18,9 +18,16 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <>
-      <PricingCard id="pricing" />
+    <div className="relative isolate">
+      <div
+        aria-hidden
+        className="grid-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem]"
+      />
+      <h1 className="sr-only">Pricing — {formatPrice()} per SEO implementation prompt</h1>
+      <div className="animate-fade-up">
+        <PricingCard id="pricing" />
+      </div>
       <Faq />
-    </>
+    </div>
   );
 }

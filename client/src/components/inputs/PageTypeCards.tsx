@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  Check,
   FileText,
   LayoutDashboard,
   Rocket,
@@ -12,7 +13,10 @@ import type { PAGE_TYPE_OPTIONS } from "@/lib/types";
 
 type PageTypeOption = (typeof PAGE_TYPE_OPTIONS)[number];
 
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+const iconMap: Record<
+  string,
+  React.ComponentType<{ className?: string; strokeWidth?: number }>
+> = {
   Rocket,
   FileText,
   User,
@@ -50,24 +54,40 @@ export function PageTypeCards({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(opt.label)}
-            className={`flex flex-col items-center gap-2 rounded-xl border px-3 py-4 text-center transition-colors ${
+            className={`group relative flex min-h-[5.5rem] flex-col items-start justify-between gap-3 rounded-lg border p-3 text-left transition-[border-color,background-color,box-shadow] duration-150 ${
               selected
-                ? "border-brand bg-brand-muted text-foreground"
-                : "border-border hover:border-border-strong hover:bg-surface-muted"
+                ? "border-foreground bg-surface-muted shadow-(--shadow-soft)"
+                : "border-border bg-surface hover:border-border-strong hover:bg-surface-muted"
             }`}
           >
             {Icon && (
-              <Icon
+              <span
                 aria-hidden
-                className={`h-5 w-5 ${selected ? "text-brand" : "text-muted-foreground"}`}
-              />
+                className={`flex size-8 items-center justify-center rounded-md border transition-colors ${
+                  selected
+                    ? "border-border-strong bg-card text-foreground"
+                    : "border-border bg-surface-muted text-muted-foreground group-hover:text-foreground"
+                }`}
+              >
+                <Icon className="size-4" strokeWidth={1.75} />
+              </span>
             )}
             <span
-              className={`text-xs font-medium ${
-                selected ? "text-foreground" : "text-muted-foreground"
+              className={`text-[13px] leading-snug font-medium ${
+                selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
               }`}
             >
               {opt.label}
+            </span>
+            <span
+              aria-hidden
+              className={`absolute top-3 right-3 flex size-4 items-center justify-center rounded-full transition-all duration-150 ${
+                selected
+                  ? "scale-100 bg-foreground text-background opacity-100"
+                  : "scale-75 border border-border-strong opacity-0 group-hover:opacity-100"
+              }`}
+            >
+              {selected && <Check className="size-2.5" strokeWidth={3} />}
             </span>
           </button>
         );

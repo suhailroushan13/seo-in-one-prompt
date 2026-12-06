@@ -10,17 +10,16 @@ interface StepProgressProps {
   onStepClick: (step: number) => void;
 }
 
+/** Segmented progress: one thin bar per step, mono numerals, labels from `sm` up. */
 export function StepProgress({
   currentStep,
   stepLabels,
   furthestStep,
   onStepClick,
 }: StepProgressProps) {
-  const total = stepLabels.length;
-
   return (
     <nav aria-label="Progress">
-      <ol className="flex items-center">
+      <ol className="flex gap-1.5 sm:gap-2">
         {stepLabels.map((label, index) => {
           const step = index + 1;
           const isActive = step === currentStep;
@@ -28,45 +27,47 @@ export function StepProgress({
           const reachable = step <= furthestStep;
 
           return (
-            <li key={label} className="flex flex-1 items-center last:flex-none">
+            <li key={label} className="min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => reachable && onStepClick(step)}
                 disabled={!reachable}
                 aria-current={isActive ? "step" : undefined}
-                className="group flex items-center gap-2 rounded-lg disabled:cursor-not-allowed"
+                aria-label={`Step ${step}: ${label}${isDone ? " (completed)" : ""}`}
+                className="group flex w-full min-w-0 flex-col gap-2 rounded-md py-2 text-left disabled:cursor-not-allowed"
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
-                    isDone
-                      ? "bg-brand text-brand-foreground"
-                      : isActive
-                        ? "bg-brand text-brand-foreground ring-4 ring-brand-ring"
-                        : "border border-border bg-surface-muted text-muted-foreground"
+                  aria-hidden
+                  className={`h-[3px] w-full rounded-full transition-colors duration-300 ${
+                    isDone || isActive
+                      ? "bg-foreground"
+                      : reachable
+                        ? "bg-border-strong group-hover:bg-muted-foreground/50"
+                        : "bg-border"
                   }`}
-                >
-                  {isDone ? <Check className="h-4 w-4" aria-hidden /> : step}
-                </span>
+                />
                 <span
-                  className={`hidden text-xs font-medium sm:block ${
+                  aria-hidden
+                  className={`flex min-w-0 items-center gap-1.5 text-xs transition-colors ${
                     isActive
-                      ? "text-foreground"
+                      ? "font-medium text-foreground"
                       : isDone
-                        ? "text-muted-foreground"
+                        ? "text-muted-foreground group-hover:text-foreground"
                         : "text-muted-foreground/70"
                   }`}
                 >
-                  {label}
+                  {isDone ? (
+                    <Check className="size-3.5 shrink-0 text-brand" strokeWidth={2} />
+                  ) : (
+                    <span className="tabular font-mono text-[11px]">
+                      {String(step).padStart(2, "0")}
+                    </span>
+                  )}
+                  <span className={`truncate ${isActive ? "inline" : "hidden sm:inline"}`}>
+                    {label}
+                  </span>
                 </span>
               </button>
-              {step < total && (
-                <span
-                  aria-hidden
-                  className={`mx-2 h-px flex-1 transition-colors sm:mx-3 ${
-                    isDone ? "bg-brand/50" : "bg-border"
-                  }`}
-                />
-              )}
             </li>
           );
         })}

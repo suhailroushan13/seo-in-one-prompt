@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         // Order-scoped and provider-callback routes carry personal data and
         // must never be indexed.
-        disallow: ["/api/", "/payment/", "/delivery/", "/success", "/failure"],
+        disallow: ["/api/", "/payment/", "/delivery/", "/checkout/", "/success", "/failure"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

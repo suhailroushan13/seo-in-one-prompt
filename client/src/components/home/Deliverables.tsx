@@ -42,26 +42,26 @@ const ITEMS = [
 
 export function Deliverables() {
   return (
-    <section className="border-y border-border bg-surface-muted py-20 sm:py-24">
+    <section className="section border-t border-border">
       <div className="shell">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="pill">What you get</span>
-          <h2 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Ten sections. Nothing left to guess.
-          </h2>
-          <p className="mt-4 text-muted-foreground">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+          <div className="max-w-xl">
+            <p className="eyebrow">What you get</p>
+            <h2 className="heading mt-4">Ten sections. Nothing left to guess.</h2>
+          </div>
+          <p className="lede max-w-xl lg:justify-self-end">
             Every section is written as instructions an AI editor can execute
             directly — no summaries, no placeholders.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {ITEMS.map(({ Icon, title, body }) => (
-            <article key={title} className="card-surface p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-muted text-brand">
-                <Icon className="h-5 w-5" aria-hidden />
+            <article key={title} className="bg-card p-7 sm:p-8">
+              <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-surface-muted text-foreground">
+                <Icon className="size-4" strokeWidth={1.75} aria-hidden />
               </span>
-              <h3 className="mt-4 text-base font-semibold tracking-tight">{title}</h3>
+              <h3 className="mt-6 text-[15px] font-semibold tracking-[-0.01em]">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
             </article>
           ))}

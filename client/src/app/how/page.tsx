@@ -5,15 +5,19 @@ import {
   ClipboardCheck,
   CreditCard,
   Cpu,
-  PencilLine,
+  Link2,
+  ScanSearch,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { SITE_NAME, SITE_URL, formatPrice } from "@/lib/product";
 
 const description =
-  "How to use your SEO prompt: fill in the wizard, pay once, then paste the prompt into Cursor, Claude Code, or any AI editor to generate a complete SEO implementation.";
+  "How it works: paste your URL, we analyze the page with AI and web search, you preview the prompt free, pay once to unlock it, then paste it into Cursor, Claude Code, or any AI editor.";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -49,8 +53,9 @@ const howToJsonLd = {
   "@type": "HowTo",
   name: "How to generate and run an SEO implementation prompt",
   step: [
-    { "@type": "HowToStep", name: "Describe your page in the wizard" },
-    { "@type": "HowToStep", name: "Pay once through hosted checkout" },
+    { "@type": "HowToStep", name: "Paste the URL of your page" },
+    { "@type": "HowToStep", name: "Review the analysis and free preview" },
+    { "@type": "HowToStep", name: "Pay once through hosted checkout to unlock" },
     { "@type": "HowToStep", name: "Paste the prompt into your AI editor" },
     { "@type": "HowToStep", name: "Implement section by section and validate" },
   ],
@@ -58,23 +63,33 @@ const howToJsonLd = {
 
 const STEPS = [
   {
-    Icon: PencilLine,
-    title: "1. Describe your page",
-    body: "Four short steps: project identity, keywords, content preferences, and technical options. Only the brand name, domain, and one primary keyword are required — everything else has a sensible default.",
+    Icon: Link2,
+    title: "Paste your URL",
+    body: "Enter the address of the page you want to rank. That is the only required input — no questionnaire, no account.",
+  },
+  {
+    Icon: ScanSearch,
+    title: "We analyze it",
+    body: "We fetch the page and read its title, meta tags, headings, structured data and tech stack. AI with web search then infers your keywords, audience and competitors, and lists the SEO issues it found. We only read public pages and public search results.",
+  },
+  {
+    Icon: SlidersHorizontal,
+    title: "Preview, and refine if you like",
+    body: "The first sections of your prompt are free to read. If the analysis got something wrong, open Refine details — the four-step editor, already filled in — and update the preview. It is optional.",
   },
   {
     Icon: CreditCard,
-    title: "2. Pay once",
+    title: "Unlock once",
     body: `${formatPrice()}, one time, through a hosted checkout. No account, no subscription, and card details never touch our servers.`,
   },
   {
     Icon: ClipboardCheck,
-    title: "3. Collect your prompt",
+    title: "Collect your prompt",
     body: "It appears on the receipt page immediately and arrives by email as a PDF and a Markdown file. The delivery link stays live so you can re-download it later.",
   },
   {
     Icon: Cpu,
-    title: "4. Run it in your editor",
+    title: "Run it in your editor",
     body: "Paste the whole prompt into Cursor, Claude Code, Windsurf, Copilot Chat, or ChatGPT. Implement one numbered section at a time and review each diff.",
   },
 ];
@@ -97,64 +112,119 @@ const TIPS = [
   },
 ];
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
 export default function HowItWorksPage() {
   return (
-    <div className="shell py-14 sm:py-20">
+    <div className="relative isolate">
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={howToJsonLd} />
 
-      <header className="mx-auto max-w-2xl text-center">
-        <span className="pill">How it works</span>
-        <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-          From blank page to shipped SEO
-        </h1>
-        <p className="mt-4 text-muted-foreground">
-          Two minutes of input, one payment, and an implementation plan your AI
-          editor can execute the same day.
-        </p>
+      <div
+        aria-hidden
+        className="grid-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem]"
+      />
+
+      {/* Header */}
+      <header className="shell pt-20 pb-16 sm:pt-28 sm:pb-20">
+        <div className="max-w-3xl animate-fade-up">
+          <p className="eyebrow">How it works</p>
+          <h1 className="display mt-5 text-5xl sm:text-6xl lg:text-7xl">
+            From blank page to shipped SEO.
+          </h1>
+          <p className="lede mt-6 max-w-2xl">
+            One URL, one payment, and an implementation plan your AI editor can
+            execute the same day.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="h-6 px-2.5 font-mono text-[11px] tabular">
+              {formatPrice()} one-time
+            </Badge>
+            <Badge variant="outline" className="h-6 px-2.5 font-mono text-[11px]">
+              No account
+            </Badge>
+            <Badge variant="outline" className="h-6 px-2.5 font-mono text-[11px]">
+              PDF + Markdown
+            </Badge>
+          </div>
+        </div>
       </header>
 
-      <ol className="mx-auto mt-14 grid max-w-4xl gap-5 sm:grid-cols-2">
-        {STEPS.map(({ Icon, title, body }) => (
-          <li key={title} className="card-surface p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-muted text-brand">
-              <Icon className="h-5 w-5" aria-hidden />
-            </span>
-            <h2 className="mt-5 text-lg font-semibold tracking-tight">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </li>
-        ))}
-      </ol>
-
-      <section className="mx-auto mt-20 max-w-4xl">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Getting the most out of it
+      {/* Steps */}
+      <section aria-labelledby="steps-title" className="shell pb-24 sm:pb-32">
+        <h2 id="steps-title" className="sr-only">
+          The steps
         </h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {TIPS.map(({ Icon, title, body }) => (
-            <article key={title} className="card-surface p-6">
-              <Icon className="h-5 w-5 text-brand" aria-hidden />
-              <h3 className="mt-4 text-base font-semibold tracking-tight">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </article>
+        <ol className="border-b border-border">
+          {STEPS.map(({ Icon, title, body }, index) => (
+            <li
+              key={title}
+              className="grid animate-fade-up gap-4 border-t border-border py-10 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-8 sm:py-12 lg:grid-cols-[12rem_minmax(0,1fr)_auto]"
+              style={{ animationDelay: `${80 + index * 60}ms` }}
+            >
+              <span className="tabular font-mono text-sm text-muted-foreground">
+                {pad(index + 1)}
+              </span>
+              <div className="max-w-2xl">
+                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h3>
+                <p className="mt-3 text-[15px] leading-7 text-pretty text-muted-foreground">
+                  {body}
+                </p>
+              </div>
+              <span className="hidden size-10 items-center justify-center rounded-lg border border-border bg-surface text-muted-foreground shadow-[var(--shadow-soft)] lg:flex">
+                <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+              </span>
+            </li>
           ))}
+        </ol>
+      </section>
+
+      {/* Tips */}
+      <section aria-labelledby="tips-title" className="border-t border-border">
+        <div className="shell section">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Best results</p>
+            <h2 id="tips-title" className="heading mt-4">
+              Getting the most out of it
+            </h2>
+          </div>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {TIPS.map(({ Icon, title, body }) => (
+              <Card key={title} className="gap-0 p-6 shadow-[var(--shadow-soft)]">
+                <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-surface-muted text-foreground">
+                  <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3 className="mt-5 text-base font-semibold tracking-tight">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+                  {body}
+                </p>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto mt-16 max-w-4xl">
-        <div className="card-surface flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">Ready to build?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              The wizard remembers your draft, so you can stop and come back.
-            </p>
+      {/* CTA */}
+      <section aria-labelledby="cta-title" className="border-t border-border">
+        <div className="shell section">
+          <div className="bezel mx-auto max-w-3xl">
+            <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div>
+                <h2 id="cta-title" className="text-xl font-semibold tracking-tight">
+                  Ready to build?
+                </h2>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Paste your URL and read the preview free before you decide.
+                </p>
+              </div>
+              <Link href="/generate" className="btn btn-solid btn-lg shrink-0 max-sm:min-h-11">
+                Analyze your site
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
+              </Link>
+            </div>
           </div>
-          <Link href="/generate" className="btn btn-brand">
-            Open the generator
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

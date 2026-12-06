@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Lock, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronsUpDown, CircleAlert, Loader2, RefreshCw, X } from "lucide-react";
 import { PageTypeCards } from "@/components/inputs/PageTypeCards";
 import { TagInput } from "@/components/inputs/TagInput";
 import { SegmentControl } from "@/components/inputs/SegmentControl";
@@ -30,10 +30,16 @@ import {
 interface StepWizardProps {
   form: FormState;
   update: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
+  /** Final action — validates the required fields first. */
   onGenerate: () => void;
-  /** True while the form still holds the untouched example project. */
-  generateDisabled?: boolean;
-  disabledReason?: string;
+  /** Label of the final action button. */
+  submitLabel?: string;
+  /** True while the final action is in flight. */
+  submitting?: boolean;
+  /** Shown under the actions when the final action failed. */
+  submitError?: string | null;
+  /** Optional secondary "Cancel" action in the footer. */
+  onCancel?: () => void;
 }
 
 const STEPS = [
@@ -82,8 +88,10 @@ export function StepWizard({
   form,
   update,
   onGenerate,
-  generateDisabled = false,
-  disabledReason,
+  submitLabel = "Update preview",
+  submitting = false,
+  submitError = null,
+  onCancel,
 }: StepWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [furthestStep, setFurthestStep] = useState(1);
@@ -132,7 +140,7 @@ export function StepWizard({
   };
 
   const handleGenerate = () => {
-    if (generateDisabled) return;
+    if (submitting) return;
     for (const step of [1, 2]) {
       const found = validateStep(step, form);
       if (Object.keys(found).length) {
@@ -146,9 +154,15 @@ export function StepWizard({
     onGenerate();
   };
 
+  const isLastStep = currentStep === STEPS.length;
+
   return (
-    <div id="wizard" className="scroll-mt-24">
-      <div className="card-surface sticky top-16 z-20 px-4 py-3.5 sm:px-5">
+    <section
+      id="wizard"
+      className="card-surface scroll-mt-24 overflow-hidden"
+      aria-labelledby="wizard-step-heading"
+    >
+      <div className="border-b border-border px-5 pt-3 pb-1 sm:px-7">
         <StepProgress
           currentStep={currentStep}
           furthestStep={furthestStep}
@@ -157,74 +171,100 @@ export function StepWizard({
         />
       </div>
 
-      <section
-        className="card-surface mt-4 p-5 sm:p-7"
-        aria-labelledby="wizard-step-heading"
-      >
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="field-label">
-              Step {currentStep} of {STEPS.length}
-            </p>
-            <h2 id="wizard-step-heading" className="mt-1 text-xl font-semibold tracking-tight">
-              {active.title}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{active.subtitle}</p>
-          </div>
-          <span className="pill">
-            {currentStep} / {STEPS.length}
-          </span>
+      <div className="px-5 py-6 sm:px-7 sm:py-8">
+        <header key={currentStep} className="animate-fade-in">
+          <p className="eyebrow tabular">
+            Step {currentStep} of {STEPS.length}
+          </p>
+          <h2
+            id="wizard-step-heading"
+            className="mt-2 text-xl font-semibold tracking-[-0.02em] sm:text-2xl"
+          >
+            {active.title}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{active.subtitle}</p>
         </header>
 
-        <div className="mt-7 space-y-6">
+        <div key={`step-${currentStep}`} className="animate-fade-in mt-8 space-y-6">
           {currentStep === 1 && <StepProject form={form} set={set} errors={errors} />}
           {currentStep === 2 && <StepKeywords form={form} set={set} errors={errors} />}
           {currentStep === 3 && <StepContent form={form} set={set} />}
           {currentStep === 4 && <StepTechnical form={form} set={set} />}
         </div>
-      </section>
-
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          type="button"
-          onClick={() => goTo(currentStep - 1)}
-          disabled={currentStep === 1}
-          className="btn btn-outline order-2 w-full sm:order-1 sm:w-auto"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back
-        </button>
-
-        <div className="order-1 flex flex-col gap-2 sm:order-2 sm:flex-row">
-          {currentStep < STEPS.length && (
-            <button type="button" onClick={handleContinue} className="btn btn-solid w-full sm:w-auto">
-              Continue
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={generateDisabled}
-            aria-describedby={generateDisabled && disabledReason ? "generate-disabled" : undefined}
-            className="btn btn-brand w-full sm:w-auto"
-          >
-            {generateDisabled ? (
-              <Lock className="h-4 w-4" aria-hidden />
-            ) : (
-              <Sparkles className="h-4 w-4" aria-hidden />
-            )}
-            Generate prompt
-          </button>
-        </div>
       </div>
 
-      {generateDisabled && disabledReason && (
-        <p id="generate-disabled" className="field-hint mt-3 text-right">
-          {disabledReason}
-        </p>
-      )}
-    </div>
+      <footer className="border-t border-border bg-surface-muted/60 px-5 py-4 sm:px-7">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className={`order-2 grid gap-2 sm:order-1 sm:flex sm:items-center ${
+              onCancel ? "grid-cols-2" : "grid-cols-1"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => goTo(currentStep - 1)}
+              disabled={currentStep === 1 || submitting}
+              className="btn btn-ghost min-h-11 w-full sm:min-h-10 sm:w-auto"
+            >
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden />
+              Back
+            </button>
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={submitting}
+                className="btn btn-ghost min-h-11 w-full text-muted-foreground sm:min-h-10 sm:w-auto"
+              >
+                <X className="size-4" strokeWidth={1.75} aria-hidden />
+                Cancel
+              </button>
+            )}
+          </div>
+
+          <div className="order-1 grid grid-cols-2 gap-2 sm:order-2 sm:flex sm:items-center">
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={submitting}
+              aria-describedby={submitError ? "wizard-submit-error" : undefined}
+              className={`btn min-h-11 w-full sm:min-h-10 sm:w-auto ${
+                isLastStep ? "btn-solid col-span-2 order-1" : "btn-outline order-1 px-3 sm:px-4"
+              }`}
+            >
+              {submitting ? (
+                <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden />
+              ) : (
+                <RefreshCw className="size-4" strokeWidth={1.75} aria-hidden />
+              )}
+              {submitting ? "Updating…" : submitLabel}
+            </button>
+            {!isLastStep && (
+              <button
+                type="button"
+                onClick={handleContinue}
+                disabled={submitting}
+                className="btn btn-solid order-2 min-h-11 w-full px-3 sm:min-h-10 sm:w-auto sm:px-4"
+              >
+                Continue
+                <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {submitError && (
+          <p
+            id="wizard-submit-error"
+            role="alert"
+            className="field-error mt-3 sm:justify-end sm:text-right"
+          >
+            <CircleAlert className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+            {submitError}
+          </p>
+        )}
+      </footer>
+    </section>
   );
 }
 
@@ -244,18 +284,25 @@ function Select({
   render?: (option: string) => string;
 }) {
   return (
-    <select
-      id={id}
-      className="field-control cursor-pointer"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {render ? render(option) : option}
-        </option>
-      ))}
-    </select>
+    <div className="relative">
+      <select
+        id={id}
+        className="field-control cursor-pointer appearance-none pr-9"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {render ? render(option) : option}
+          </option>
+        ))}
+      </select>
+      <ChevronsUpDown
+        aria-hidden
+        strokeWidth={1.75}
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+    </div>
   );
 }
 
@@ -300,11 +347,13 @@ function StepProject({
           hint="Canonical URLs and sitemap entries are built from this."
         >
           <div
-            className={`flex min-h-11 items-stretch overflow-hidden rounded-lg border transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-ring ${
-              errors.domainName ? "border-destructive" : "border-[var(--input)]"
+            className={`flex min-h-11 items-stretch overflow-hidden rounded-lg border bg-surface shadow-(--shadow-soft) transition-[border-color,box-shadow] dark:bg-input/35 ${
+              errors.domainName
+                ? "border-destructive focus-within:ring-3 focus-within:ring-destructive/20"
+                : "border-input hover:border-border-strong focus-within:border-foreground/40 focus-within:ring-3 focus-within:ring-foreground/8"
             }`}
           >
-            <span className="flex select-none items-center border-r border-border bg-surface-muted px-3 text-xs font-medium text-muted-foreground">
+            <span className="flex select-none items-center border-r border-border bg-surface-muted px-3 font-mono text-xs text-muted-foreground">
               https://
             </span>
             <input
@@ -312,7 +361,7 @@ function StepProject({
               type="text"
               inputMode="url"
               autoComplete="url"
-              className="w-full bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+              className="w-full min-w-0 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground/80"
               placeholder={example("domainName").replace(/^https?:\/\//i, "")}
               value={form.domainName.replace(/^https?:\/\//i, "")}
               aria-invalid={Boolean(errors.domainName) || undefined}

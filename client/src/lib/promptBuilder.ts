@@ -1,11 +1,46 @@
 import type { FormState } from "./types";
+import type { SiteInsights } from "./analysis";
 
 function v(value: string | undefined, fallback: string): string {
   return (value ?? "").trim() || fallback;
 }
 
+/** Optional live-site context from the URL analysis. */
+export interface PromptContext {
+  /** The analyzed page URL. */
+  url?: string;
+  insights?: Partial<SiteInsights>;
+}
 
-export function buildPrompt(s: FormState): string {
+function currentStateBlock(ctx: PromptContext | undefined): string {
+  const insights = ctx?.insights;
+  if (!insights) return "";
+  const lines: string[] = [];
+  const tech = (insights.detectedTech ?? []).filter(Boolean);
+  const issues = (insights.issues ?? []).filter(Boolean);
+  if (insights.summary?.trim()) lines.push(`Summary        : ${insights.summary.trim()}`);
+  if (tech.length) lines.push(`Detected Tech  : ${tech.join(", ")}`);
+  if (issues.length) {
+    lines.push("Issues found on the live page (fix these first):");
+    issues.forEach((issue) => lines.push(`- ${issue}`));
+  }
+  if (!lines.length) return "";
+  const heading = ctx?.url ? `CURRENT STATE (live audit of ${ctx.url}):` : "CURRENT STATE (live audit):";
+  return `\n\n${heading}\n${lines.join("\n")}`;
+}
+
+function keywordIdeasLine(ctx: PromptContext | undefined, primary: string): string {
+  const ideas = (ctx?.insights?.keywords ?? [])
+    .map((k) => k.trim())
+    .filter((k) => k && k.toLowerCase() !== primary.toLowerCase());
+  return ideas.length ? `\nKeyword Ideas    : ${ideas.join(", ")}` : "";
+}
+
+/**
+ * Builds the full SEO prompt. `ctx` (live-site audit) is optional; without it
+ * the output is identical to the original wizard-only prompt.
+ */
+export function buildPrompt(s: FormState, ctx?: PromptContext): string {
   const brand = v(s.brandName, "MyProject");
   const domain = v(s.domainName, "https://domain.com");
   const desc = v(s.projectDesc, "Not specified");
@@ -39,7 +74,7 @@ Description    : ${desc}
 Target Audience: ${audienceVal}
 Content Style  : ${v(s.contentStyle, "Professional")}
 Content Tone   : ${v(s.contentTone, "Authoritative")}
-Content Length  : ${v(s.contentLength, "Medium")}
+Content Length  : ${v(s.contentLength, "Medium")}${currentStateBlock(ctx)}
 
 ==========================================
 1. SEO STRATEGY & KEYWORD MAPPING
@@ -47,7 +82,7 @@ Content Length  : ${v(s.contentLength, "Medium")}
 Primary Keyword  : ${primaryKwVal}
 Secondary Keywords: ${secondaryKwVal}
 Search Intent    : ${s.searchIntent}
-Competitors      : ${competitorsVal}
+Competitors      : ${competitorsVal}${keywordIdeasLine(ctx, primaryKwVal)}
 
 Rules:
 - Map exactly 1 primary keyword per page (zero keyword cannibalization).

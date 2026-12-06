@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
+import { ArrowUpLeft, Sparkles } from "lucide-react";
 
 const SUGGESTION_MAP: Record<string, string[]> = {
   hire: [
@@ -240,12 +240,10 @@ export function KeywordSuggestions({
         className="field-control"
       />
       {showSuggestions && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
-          <div className="flex items-center gap-1.5 border-b border-border px-3 py-2">
-            <Sparkles className="h-3 w-3 text-brand" aria-hidden />
-            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              Suggestions
-            </span>
+        <div className="animate-fade-in absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-(--shadow-lift)">
+          <div className="flex items-center gap-1.5 px-2 pt-1.5 pb-1">
+            <Sparkles className="size-3 text-brand" strokeWidth={1.75} aria-hidden />
+            <span className="eyebrow text-[10px]">Suggestions</span>
           </div>
           {suggestions.map((s) => (
             <button
@@ -255,9 +253,14 @@ export function KeywordSuggestions({
                 onChange(s);
                 setFocused(false);
               }}
-              className="flex w-full items-center px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+              className="group flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:bg-surface-muted focus-visible:text-foreground"
             >
-              {s}
+              <span className="truncate">{s}</span>
+              <ArrowUpLeft
+                aria-hidden
+                strokeWidth={1.75}
+                className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              />
             </button>
           ))}
         </div>

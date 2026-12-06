@@ -13,7 +13,7 @@ export const CHECKOUT_URL =
 const parsedPrice = Number(process.env.NEXT_PUBLIC_PRICE_AMOUNT);
 
 export const PRICE = {
-  amount: Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 9,
+  amount: Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 5,
   currency: process.env.NEXT_PUBLIC_PRICE_CURRENCY || "USD",
 } as const;
 

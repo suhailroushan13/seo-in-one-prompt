@@ -3,6 +3,7 @@ import { createOrder } from "@/lib/orders";
 import { setPendingPrompt } from "@/lib/pendingPromptStore";
 import { buildCheckoutUrl } from "@/lib/checkout";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
+import { DRAFT_ID_PATTERN, findDraft } from "@/lib/drafts";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_PROMPT_LENGTH = 60_000;
@@ -25,15 +26,32 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const { prompt, email, fullName, brandName } = body as {
+    const { draftId, prompt, email, fullName, brandName: brandNameInput } = body as {
+      draftId?: string;
       prompt?: string;
       email?: string;
       fullName?: string;
       brandName?: string;
     };
-
-    const trimmedPrompt = typeof prompt === "string" ? prompt.trim() : "";
+    let brandName = typeof brandNameInput === "string" ? brandNameInput : undefined;
+    let trimmedPrompt = typeof prompt === "string" ? prompt.trim() : "";
     const trimmedEmail = typeof email === "string" ? email.trim() : "";
+
+    // URL-first flow: the prompt lives server-side in the draft.
+    if (draftId !== undefined && draftId !== null && draftId !== "") {
+      if (typeof draftId !== "string" || !DRAFT_ID_PATTERN.test(draftId)) {
+        return NextResponse.json({ error: "Invalid draft ID." }, { status: 400 });
+      }
+      const draft = await findDraft(draftId);
+      if (!draft) {
+        return NextResponse.json(
+          { error: "This draft has expired. Analyze your URL again." },
+          { status: 404 }
+        );
+      }
+      trimmedPrompt = draft.prompt.trim();
+      brandName = brandName?.trim() || draft.form?.brandName?.trim() || undefined;
+    }
 
     if (!trimmedPrompt) {
       return NextResponse.json(

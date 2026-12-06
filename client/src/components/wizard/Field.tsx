@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 
 interface FieldProps {
   id: string;
@@ -11,6 +12,17 @@ interface FieldProps {
   children: ReactNode;
 }
 
+function RequiredMark() {
+  return (
+    <>
+      <span aria-hidden className="text-muted-foreground">
+        *
+      </span>
+      <span className="sr-only">(required)</span>
+    </>
+  );
+}
+
 export function Field({
   id,
   label,
@@ -21,21 +33,22 @@ export function Field({
   children,
 }: FieldProps) {
   return (
-    <div className="space-y-2">
+    <div className="min-w-0">
       {asGroup ? (
         <span id={`${id}-label`} className="field-label">
           {label}
-          {required && <span className="text-destructive"> *</span>}
+          {required && <RequiredMark />}
         </span>
       ) : (
         <label htmlFor={id} className="field-label">
           {label}
-          {required && <span className="text-destructive"> *</span>}
+          {required && <RequiredMark />}
         </label>
       )}
       {children}
       {error ? (
         <p id={`${id}-error`} className="field-error" role="alert">
+          <CircleAlert className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
           {error}
         </p>
       ) : hint ? (

@@ -8,6 +8,8 @@ interface CopyButtonProps {
   label?: string;
   copiedLabel?: string;
   className?: string;
+  /** Render only the icon; the label becomes the accessible name. */
+  iconOnly?: boolean;
 }
 
 export function CopyButton({
@@ -15,6 +17,7 @@ export function CopyButton({
   label = "Copy",
   copiedLabel = "Copied",
   className = "btn btn-solid",
+  iconOnly = false,
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,14 +49,24 @@ export function CopyButton({
     timer.current = setTimeout(() => setCopied(false), 2000);
   };
 
+  const text = copied ? copiedLabel : label;
+
   return (
-    <button type="button" onClick={copy} className={className} aria-live="polite">
+    <button
+      type="button"
+      onClick={copy}
+      className={className}
+      aria-live="polite"
+      aria-label={iconOnly ? text : undefined}
+      title={iconOnly ? text : undefined}
+      data-copied={copied ? "true" : undefined}
+    >
       {copied ? (
-        <Check className="h-4 w-4" aria-hidden />
+        <Check className="size-4 text-brand" strokeWidth={1.75} aria-hidden />
       ) : (
-        <Copy className="h-4 w-4" aria-hidden />
+        <Copy className="size-4" strokeWidth={1.75} aria-hidden />
       )}
-      {copied ? copiedLabel : label}
+      {iconOnly ? null : text}
     </button>
   );
 }

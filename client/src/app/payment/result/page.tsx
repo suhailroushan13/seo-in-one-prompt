@@ -6,12 +6,16 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
+  ArrowUpRight,
+  BadgeCheck,
+  Check,
   Loader2,
   Mail,
   RefreshCcw,
 } from "lucide-react";
+import { CopyButton } from "@/components/common/CopyButton";
 import { PromptViewer } from "@/components/common/PromptViewer";
+import { Separator } from "@/components/ui/separator";
 import type { DeliveryPayload } from "@/lib/deliveryPayload";
 import { clearLastOrder, loadLastOrder } from "@/lib/formStorage";
 import { CHECKOUT_URL } from "@/lib/product";
@@ -21,6 +25,8 @@ type Phase = "working" | "paid" | "pending" | "failed" | "unmatched";
 /** How long to wait for the webhook when the provider gave us no status. */
 const POLL_ATTEMPTS = 6;
 const POLL_INTERVAL_MS = 2500;
+
+const ICON = { className: "size-4", strokeWidth: 1.75, "aria-hidden": true } as const;
 
 function PaymentResult() {
   const params = useSearchParams();
@@ -155,7 +161,7 @@ function PaymentResult() {
     return (
       <StatusShell
         tone="neutral"
-        icon={<Loader2 className="h-6 w-6 animate-spin" aria-hidden />}
+        icon={<Loader2 {...ICON} className="size-4 animate-spin" />}
         title="Confirming your payment"
         body="This takes a few seconds. Keep this tab open."
       />
@@ -166,7 +172,7 @@ function PaymentResult() {
     return (
       <StatusShell
         tone="danger"
-        icon={<AlertTriangle className="h-6 w-6" aria-hidden />}
+        icon={<AlertTriangle {...ICON} />}
         title="Payment was not completed"
         body={
           message
@@ -174,11 +180,11 @@ function PaymentResult() {
             : "Your card was not charged. Your prompt is still saved in this browser, so you can try again without re-entering anything."
         }
       >
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href={CHECKOUT_URL} className="btn btn-brand">
+        <div className="mt-7 flex flex-col justify-center gap-2.5 sm:flex-row">
+          <a href={CHECKOUT_URL} className="btn btn-solid max-sm:min-h-11">
             Try payment again
           </a>
-          <Link href="/generate" className="btn btn-outline">
+          <Link href="/generate" className="btn btn-outline max-sm:min-h-11">
             Back to my prompt
           </Link>
         </div>
@@ -190,19 +196,19 @@ function PaymentResult() {
     return (
       <StatusShell
         tone="danger"
-        icon={<AlertTriangle className="h-6 w-6" aria-hidden />}
+        icon={<AlertTriangle {...ICON} />}
         title="We could not find your order"
         body={
           message ??
           "If you were charged, email us your payment ID and we will deliver your prompt straight away."
         }
       >
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href="mailto:support@seopromptai.com" className="btn btn-brand">
-            <Mail className="h-4 w-4" aria-hidden />
+        <div className="mt-7 flex flex-col justify-center gap-2.5 sm:flex-row">
+          <a href="mailto:support@seopromptai.com" className="btn btn-solid max-sm:min-h-11">
+            <Mail {...ICON} />
             Contact support
           </a>
-          <Link href="/generate" className="btn btn-outline">
+          <Link href="/generate" className="btn btn-outline max-sm:min-h-11">
             Back to the generator
           </Link>
         </div>
@@ -214,22 +220,23 @@ function PaymentResult() {
     return (
       <StatusShell
         tone="neutral"
-        icon={<Loader2 className="h-6 w-6 animate-spin" aria-hidden />}
+        icon={<Loader2 {...ICON} className="size-4 animate-spin" />}
         title="Payment is still processing"
         body="Your bank has not confirmed the charge yet. As soon as it does we email your prompt — you can safely close this tab."
       >
         {order && (
-          <p className="field-hint mt-6">
-            Order reference <span className="tabular">{order.orderId}</span>
+          <p className="mt-6 inline-flex items-center gap-2 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs text-muted-foreground">
+            Order reference
+            <span className="tabular font-mono text-foreground">{order.orderId}</span>
           </p>
         )}
         <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="btn btn-outline"
+            className="btn btn-outline max-sm:min-h-11"
           >
-            <RefreshCcw className="h-4 w-4" aria-hidden />
+            <RefreshCcw {...ICON} />
             Check again
           </button>
         </div>
@@ -240,36 +247,63 @@ function PaymentResult() {
   if (!order?.prompt) return null;
 
   return (
-    <div className="shell py-12 sm:py-16">
-      <div className="mx-auto max-w-2xl text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-muted text-brand mx-auto">
-          <CheckCircle2 className="h-7 w-7" aria-hidden />
-        </span>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Payment confirmed
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          {emailSent === false
-            ? "Your prompt is ready below."
-            : `Your prompt is ready below and on its way to ${order.email}.`}
-        </p>
-        {message && (
-          <p className="field-error mx-auto mt-4 max-w-lg" role="alert">
-            {message}
+    <div className="shell py-14 sm:py-20">
+      <header className="animate-fade-up">
+        <div className="flex items-center gap-3">
+          <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-surface shadow-[var(--shadow-soft)]">
+            <Check className="size-4 text-brand" strokeWidth={2} aria-hidden />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <BadgeCheck className="size-3.5" strokeWidth={2} aria-hidden />
+            Payment verified
+          </span>
+        </div>
+        <div className="mt-6 max-w-2xl">
+          <h1 className="display text-4xl sm:text-5xl">Your prompt is ready.</h1>
+          <p className="lede mt-4">
+            {emailSent === false
+              ? "Copy it below, or download a PDF or Markdown copy."
+              : `Copy it below — a copy is also on its way to ${order.email}.`}
           </p>
-        )}
-        <p className="field-hint mt-4">
-          Keep this link — it reopens your prompt any time:{" "}
-          <Link
-            href={`/delivery/${order.orderId}`}
-            className="text-brand underline-offset-4 hover:underline"
-          >
-            /delivery/{order.orderId}
-          </Link>
-        </p>
-      </div>
+          {message && (
+            <p className="field-error mt-4" role="alert">
+              <AlertTriangle {...ICON} className="size-3.5 shrink-0" />
+              {message}
+            </p>
+          )}
+        </div>
 
-      <div className="mt-12">
+        <div
+          className="mt-8 flex max-w-2xl animate-fade-up flex-col gap-2 rounded-xl border border-border bg-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          style={{ animationDelay: "80ms" }}
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Your prompt link</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Save it. It reopens your prompt any time.
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href={`/delivery/${order.orderId}`}
+              className="btn btn-outline max-sm:min-h-11"
+            >
+              Open prompt
+              <ArrowUpRight {...ICON} />
+            </Link>
+            <CopyButton
+              value={`${window.location.origin}/delivery/${order.orderId}`}
+              label="Copy link"
+              copiedLabel="Link copied"
+              className="btn btn-outline max-sm:min-h-11"
+            />
+          </div>
+        </div>
+      </header>
+
+      <Separator className="my-12" />
+
+      <div className="animate-fade-up" style={{ animationDelay: "160ms" }}>
         <PromptViewer
           prompt={order.prompt}
           brandName={order.brandName ?? undefined}
@@ -281,10 +315,11 @@ function PaymentResult() {
         />
       </div>
 
-      <div className="mt-12 text-center">
-        <Link href="/generate" className="btn btn-outline">
+      <div className="mt-16 flex flex-col items-center gap-3 text-center">
+        <p className="text-sm text-muted-foreground">Working on another page?</p>
+        <Link href="/generate" className="btn btn-outline max-sm:min-h-11">
           Generate another prompt
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          <ArrowRight {...ICON} />
         </Link>
       </div>
     </div>
@@ -305,19 +340,24 @@ function StatusShell({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="shell py-20">
-      <div className="card-surface mx-auto max-w-lg p-8 text-center sm:p-10">
+    <div className="shell flex min-h-[60vh] items-center justify-center py-20">
+      <div
+        className="card-surface w-full max-w-md animate-fade-up p-8 text-center sm:p-10"
+        role={tone === "danger" ? "alert" : "status"}
+      >
         <span
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
+          className={`mx-auto flex size-10 items-center justify-center rounded-lg border bg-surface shadow-[var(--shadow-soft)] ${
             tone === "danger"
-              ? "bg-destructive/10 text-destructive"
-              : "bg-brand-muted text-brand"
+              ? "border-destructive/30 text-destructive"
+              : "border-border text-muted-foreground"
           }`}
         >
           {icon}
         </span>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{body}</p>
+        <h1 className="mt-6 text-xl font-semibold tracking-tight text-balance sm:text-2xl">
+          {title}
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground">{body}</p>
         {children}
       </div>
     </div>
@@ -330,7 +370,7 @@ export default function PaymentResultPage() {
       fallback={
         <StatusShell
           tone="neutral"
-          icon={<Loader2 className="h-6 w-6 animate-spin" aria-hidden />}
+          icon={<Loader2 {...ICON} className="size-4 animate-spin" />}
           title="Loading your receipt"
           body="One moment."
         />

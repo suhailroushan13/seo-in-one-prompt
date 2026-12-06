@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Download, FileDown, FileText, Loader2 } from "lucide-react";
 import { CopyButton } from "@/components/common/CopyButton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { buildMarkdown, buildPlainText, promptFilename } from "@/lib/delivery";
 import { parsePromptSections, shortSectionLabel } from "@/lib/promptSections";
 
@@ -26,6 +27,46 @@ function saveBlob(blob: Blob, filename: string) {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+/** Mono numeral for a section: its own "N." prefix when present, else its position. */
+function sectionNumeral(title: string | null, position: number): string {
+  if (!title) return "00";
+  const match = title.match(/^\s*(\d+)\./);
+  return pad(match ? Number(match[1]) : position);
+}
+
+const ICON = { className: "size-4", strokeWidth: 1.75, "aria-hidden": true } as const;
+
+/** A single framed code document: filename bar on top, scrollable body below. */
+function CodePanel({ filename, value }: { filename: string; value: string }) {
+  return (
+    <div className="bezel">
+      <div className="overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span aria-hidden className="flex gap-1">
+              <span className="size-2 rounded-full bg-border-strong" />
+              <span className="size-2 rounded-full bg-border-strong" />
+              <span className="size-2 rounded-full bg-border-strong" />
+            </span>
+            <span className="truncate font-mono text-xs text-muted-foreground">{filename}</span>
+          </div>
+          <CopyButton
+            value={value}
+            label="Copy"
+            copiedLabel="Copied"
+            className="btn btn-ghost h-8 min-h-8 px-2.5 text-xs max-sm:min-h-11"
+          />
+        </div>
+        <pre className="prompt-scroll max-h-[70vh] overflow-y-auto px-4 py-4 text-[13px] leading-relaxed sm:px-5">
+          {value}
+        </pre>
+      </div>
+    </div>
+  );
 }
 
 export function PromptViewer({
@@ -88,95 +129,159 @@ export function PromptViewer({
     }
   };
 
+  const titledSections = sections.filter((section) => section.title);
+  const numerals = sections.map((section) =>
+    sectionNumeral(section.title, titledSections.indexOf(section) + 1)
+  );
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="card-surface p-4">
-          <h2 className="field-label">Download</h2>
-          <div className="mt-3 grid gap-2">
-            <button
-              type="button"
-              onClick={downloadPdf}
-              disabled={pdfState === "loading"}
-              className="btn btn-brand w-full"
-            >
-              {pdfState === "loading" ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <FileDown className="h-4 w-4" aria-hidden />
-              )}
-              {pdfState === "loading" ? "Preparing…" : "PDF"}
-            </button>
-            <button type="button" onClick={downloadMarkdown} className="btn btn-outline w-full">
-              <FileText className="h-4 w-4" aria-hidden />
-              Markdown
-            </button>
-            <button type="button" onClick={downloadText} className="btn btn-outline w-full">
-              <Download className="h-4 w-4" aria-hidden />
-              Plain text
-            </button>
-            <CopyButton
-              value={prompt}
-              label="Copy prompt"
-              copiedLabel="Copied to clipboard"
-              className="btn btn-solid w-full"
-            />
-          </div>
-          {pdfState === "error" && (
-            <p className="field-error mt-3" role="alert">
-              PDF could not be generated. Use Markdown or plain text, or try again.
-            </p>
-          )}
-          <p className="field-hint mt-3">
-            {sections.length} sections · {wordCount.toLocaleString()} words
+    <div className="space-y-6">
+      {/* Action bar */}
+      <div className="card-surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="min-w-0">
+          <p className="eyebrow">Your prompt</p>
+          <p className="tabular mt-1.5 font-mono text-xs text-muted-foreground">
+            {sections.length} sections <span aria-hidden>·</span>{" "}
+            {wordCount.toLocaleString()} words
           </p>
         </div>
-
-        {sections.length > 1 && (
-          <nav aria-label="Prompt sections" className="card-surface mt-4 hidden p-4 lg:block">
-            <h2 className="field-label">Sections</h2>
-            <ol className="mt-3 space-y-1">
-              {sections.map((section, index) =>
-                section.title ? (
-                  <li key={`${section.title}-${index}`}>
-                    <a
-                      href={`#section-${index}`}
-                      className="block truncate rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                    >
-                      {shortSectionLabel(section.title)}
-                    </a>
-                  </li>
-                ) : null
-              )}
-            </ol>
-          </nav>
-        )}
-      </aside>
-
-      <div className="min-w-0 space-y-4">
-        {sections.map((section, index) => (
-          <section
-            key={`${section.title ?? "intro"}-${index}`}
-            id={`section-${index}`}
-            className="card-surface scroll-mt-24 overflow-hidden"
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+          <button
+            type="button"
+            onClick={downloadPdf}
+            disabled={pdfState === "loading"}
+            className="btn btn-outline max-sm:min-h-11"
           >
-            <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-              <h3 className="truncate text-sm font-semibold tracking-tight">
-                {section.title ? shortSectionLabel(section.title) : "Overview"}
-              </h3>
-              <CopyButton
-                value={section.body}
-                label="Copy"
-                copiedLabel="Copied"
-                className="btn btn-ghost h-8 min-h-8 px-2.5 text-xs"
-              />
-            </header>
-            <pre className="prompt-scroll px-4 py-4 text-[13px] leading-relaxed sm:px-5">
-              {section.body}
-            </pre>
-          </section>
-        ))}
+            {pdfState === "loading" ? (
+              <Loader2 {...ICON} className="size-4 animate-spin" />
+            ) : (
+              <FileDown {...ICON} />
+            )}
+            {pdfState === "loading" ? "Preparing…" : "PDF"}
+          </button>
+          <button
+            type="button"
+            onClick={downloadMarkdown}
+            className="btn btn-outline max-sm:min-h-11"
+          >
+            <FileText {...ICON} />
+            Markdown
+          </button>
+          <button
+            type="button"
+            onClick={downloadText}
+            className="btn btn-outline max-sm:min-h-11"
+          >
+            <Download {...ICON} />
+            Plain text
+          </button>
+          <CopyButton
+            value={prompt}
+            label="Copy prompt"
+            copiedLabel="Copied"
+            className="btn btn-solid max-sm:min-h-11"
+          />
+        </div>
       </div>
+
+      {pdfState === "error" && (
+        <p className="field-error" role="alert">
+          PDF could not be generated. Use Markdown or plain text, or try again.
+        </p>
+      )}
+
+      <Tabs defaultValue="sections" className="gap-5">
+        <TabsList
+          aria-label="Prompt view"
+          className="group-data-horizontal/tabs:h-10 max-sm:w-full"
+        >
+          <TabsTrigger value="sections" className="px-3">
+            Sections
+          </TabsTrigger>
+          <TabsTrigger value="markdown" className="px-3">
+            Markdown
+          </TabsTrigger>
+          <TabsTrigger value="text" className="px-3">
+            Plain text
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="sections">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+            {titledSections.length > 1 && (
+              <nav
+                aria-label="Prompt sections"
+                className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
+              >
+                <p className="eyebrow">Sections</p>
+                <ol className="mt-4 space-y-0.5 border-l border-border">
+                  {sections.map((section, index) =>
+                    section.title ? (
+                      <li key={`${section.title}-${index}`}>
+                        <a
+                          href={`#section-${index}`}
+                          className="-ml-px flex items-baseline gap-2.5 border-l border-transparent py-1.5 pr-2 pl-3.5 text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                        >
+                          <span className="tabular font-mono text-[11px] text-muted-foreground/70">
+                            {numerals[index]}
+                          </span>
+                          <span className="truncate">{shortSectionLabel(section.title)}</span>
+                        </a>
+                      </li>
+                    ) : null
+                  )}
+                </ol>
+              </nav>
+            )}
+
+            <div
+              className={`bezel min-w-0 ${titledSections.length > 1 ? "" : "lg:col-span-2"}`}
+            >
+              <div className="divide-y divide-border overflow-hidden">
+                {sections.map((section, index) => (
+                  <section
+                    key={`${section.title ?? "intro"}-${index}`}
+                    id={`section-${index}`}
+                    aria-labelledby={`section-${index}-title`}
+                    className="scroll-mt-24"
+                  >
+                    <header className="flex items-center justify-between gap-3 bg-surface-muted/60 px-4 py-2.5 sm:px-5">
+                      <h3
+                        id={`section-${index}-title`}
+                        className="flex min-w-0 items-baseline gap-3 text-sm font-medium tracking-tight"
+                      >
+                        <span className="tabular font-mono text-[11px] text-muted-foreground">
+                          {numerals[index]}
+                        </span>
+                        <span className="truncate">
+                          {section.title ? shortSectionLabel(section.title) : "Overview"}
+                        </span>
+                      </h3>
+                      <CopyButton
+                        value={section.body}
+                        label="Copy"
+                        copiedLabel="Copied"
+                        className="btn btn-ghost h-8 min-h-8 px-2.5 text-xs max-sm:min-h-11"
+                      />
+                    </header>
+                    <pre className="prompt-scroll px-4 py-4 text-[13px] leading-relaxed sm:px-5">
+                      {section.body}
+                    </pre>
+                  </section>
+                ))}
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="markdown">
+          <CodePanel filename={names.md} value={buildMarkdown(prompt, meta)} />
+        </TabsContent>
+
+        <TabsContent value="text">
+          <CodePanel filename={names.txt} value={buildPlainText(prompt, meta)} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
