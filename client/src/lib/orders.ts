@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
-import { connectDB } from "./db";
-import { Order, type IOrderDocument } from "@/models/Order";
-import { PaymentRecord } from "@/models/PaymentRecord";
+import { dbModel } from "./db";
+import { Order as OrderModel, type IOrderDocument } from "@/models/Order";
+import { PaymentRecord as PaymentRecordModel } from "@/models/PaymentRecord";
 import { getAndDeletePendingPrompt } from "./pendingPromptStore";
 import type { DeliveryPayload } from "./deliveryPayload";
 import { promptFilename } from "./delivery";
@@ -20,7 +20,7 @@ export function newOrderId(): string {
 export async function createOrder(
   input: CreateOrderInput
 ): Promise<IOrderDocument> {
-  await connectDB();
+  const Order = await dbModel(OrderModel);
   return Order.create({
     orderId: newOrderId(),
     email: input.email.trim().toLowerCase(),
@@ -34,7 +34,7 @@ export async function createOrder(
 export async function findOrderById(
   orderId: string
 ): Promise<IOrderDocument | null> {
-  await connectDB();
+  const Order = await dbModel(OrderModel);
   return Order.findOne({ orderId: orderId.trim() });
 }
 
@@ -54,7 +54,7 @@ export async function resolveOrder({
   paymentId?: string;
   email?: string;
 }): Promise<IOrderDocument | null> {
-  await connectDB();
+  const Order = await dbModel(OrderModel);
 
   if (orderId?.trim()) {
     const byId = await Order.findOne({ orderId: orderId.trim() });
@@ -100,7 +100,8 @@ export interface CompletePaymentResult {
 export async function completePayment(
   input: CompletePaymentInput
 ): Promise<CompletePaymentResult> {
-  await connectDB();
+  const Order = await dbModel(OrderModel);
+  const PaymentRecord = await dbModel(PaymentRecordModel);
 
   let order = await resolveOrder({
     orderId: input.orderId,
@@ -178,7 +179,7 @@ export async function markOrderFailed(
   orderId: string,
   reason?: string
 ): Promise<void> {
-  await connectDB();
+  const Order = await dbModel(OrderModel);
   await Order.updateOne(
     { orderId: orderId.trim(), status: "pending" },
     { $set: { status: "failed", failureReason: reason?.trim() || undefined } }

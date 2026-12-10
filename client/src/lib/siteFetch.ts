@@ -224,6 +224,9 @@ export function isBlockedAddress(ip: string): boolean {
   return true;
 }
 
+const IS_WORKERS =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
 /**
  * DNS lookup used for every outbound socket: resolves all records and refuses
  * to connect if ANY of them is non-public.
@@ -324,7 +327,10 @@ function requestOnce(
       url,
       {
         method,
-        lookup: safeLookup,
+        // workerd's node:http has no `lookup` option (ERR_OPTION_NOT_IMPLEMENTED).
+        // Workers can't open sockets to private/loopback/metadata ranges anyway,
+        // and assertPublicHost still pre-checks every hop there.
+        ...(IS_WORKERS ? {} : { lookup: safeLookup }),
         agent: false,
         headers: {
           "User-Agent": USER_AGENT,

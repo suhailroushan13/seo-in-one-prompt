@@ -36,12 +36,23 @@ export function rateLimit(
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
-/** Best-effort client identity from proxy headers. */
-export function clientKey(request: Request, scope: string): string {
+/**
+ * Best-effort client IP from proxy headers. On Cloudflare Workers the edge sets
+ * `cf-connecting-ip` (not client-controllable there); on Vercel that header is
+ * ignored, since a client could send it, and Vercel's `x-forwarded-for` is used.
+ */
+export function clientIp(request: Request): string {
+  const cfIp = process.env.VERCEL ? null : request.headers.get("cf-connecting-ip");
   const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip =
+  return (
+    cfIp?.trim() ||
     forwarded.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
-    "unknown";
-  return `${scope}:${ip}`;
+    ""
+  );
+}
+
+/** Best-effort client identity from proxy headers. */
+export function clientKey(request: Request, scope: string): string {
+  return `${scope}:${clientIp(request) || "unknown"}`;
 }

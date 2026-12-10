@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { connectDB } from "./db";
-import { Draft, type IDraftDocument } from "@/models/Draft";
+import { dbModel } from "./db";
+import { clientIp } from "./rateLimit";
+import { Draft as DraftModel, type IDraftDocument } from "@/models/Draft";
 import { buildPrompt } from "./promptBuilder";
 import { buildPreview } from "./preview";
 import type { AnalysisResponse, AnalysisSource, SiteInsights } from "./analysis";
@@ -14,8 +15,7 @@ export function newDraftId(): string {
 }
 
 export function hashIp(request: Request): string | undefined {
-  const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip = forwarded.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "";
+  const ip = clientIp(request);
   if (!ip) return undefined;
   const salt = process.env.IP_HASH_SALT ?? "seo-prompt-drafts";
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
@@ -35,7 +35,7 @@ type CachedAnalysis = Pick<IDraftDocument, "url" | "domain" | "insights"> & { an
  * existed are skipped (their `form` may carry another user's edits).
  */
 export async function findCachedAiAnalysis(requestedUrl: string): Promise<CachedAnalysis | null> {
-  await connectDB();
+  const Draft = await dbModel(DraftModel);
   return Draft.findOne(
     {
       requestedUrl,
@@ -58,7 +58,7 @@ export async function createDraft(input: {
   insights: SiteInsights;
   ipHash?: string;
 }): Promise<IDraftDocument> {
-  await connectDB();
+  const Draft = await dbModel(DraftModel);
   return Draft.create({
     draftId: newDraftId(),
     ...input,
@@ -69,7 +69,7 @@ export async function createDraft(input: {
 
 export async function findDraft(draftId: string): Promise<IDraftDocument | null> {
   if (!DRAFT_ID_PATTERN.test(draftId ?? "")) return null;
-  await connectDB();
+  const Draft = await dbModel(DraftModel);
   return Draft.findOne({ draftId });
 }
 

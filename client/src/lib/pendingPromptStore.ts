@@ -4,8 +4,8 @@
  * TTL 1 hour (MongoDB expireAfterSeconds); entry is removed after email is sent.
  */
 
-import { connectDB } from "./db";
-import { PendingPrompt } from "@/models/PendingPrompt";
+import { dbModel } from "./db";
+import { PendingPrompt as PendingPromptModel } from "@/models/PendingPrompt";
 
 export interface PendingPromptData {
   prompt: string;
@@ -19,7 +19,7 @@ export async function setPendingPrompt(
   name?: string,
   brandName?: string
 ): Promise<void> {
-  await connectDB();
+  const PendingPrompt = await dbModel(PendingPromptModel);
   const key = email.toLowerCase().trim();
   await PendingPrompt.findOneAndUpdate(
     { email: key },
@@ -39,7 +39,7 @@ export async function setPendingPrompt(
 export async function getAndDeletePendingPrompt(
   email: string
 ): Promise<PendingPromptData | null> {
-  await connectDB();
+  const PendingPrompt = await dbModel(PendingPromptModel);
   const key = email.toLowerCase().trim();
   const doc = await PendingPrompt.findOneAndDelete({ email: key });
   if (!doc) return null;
