@@ -47,6 +47,17 @@ const SECTIONS = [
       ["Primary keyword", "Required, and exactly one. Every other section maps back to it so pages never cannibalise each other."],
       ["Secondary keywords", "Used as supporting and LSI terms across H2s and body copy."],
       ["Search intent and audience", "Set tone, reading level, and the shape of the FAQ block."],
+      [
+        "Competitor domains",
+        <>
+          For a new product, browse{" "}
+          <a href="https://shipx.live/" className="font-medium text-foreground underline underline-offset-4">
+            recent launches on ShipX
+          </a>{" "}
+          to find products that solve the same problem for your audience. Enter their
+          website domains, separated by commas, for the gap analysis.
+        </>,
+      ],
       ["Content style, tone, length", "Control voice and target word count for the copy the prompt asks for."],
       ["Technical options", "Rendering strategy, structured data, sitemap approach, image format, load target, CDN, analytics, and robots rules are written into the prompt verbatim."],
     ],
